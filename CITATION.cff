@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when using this work."
+type: software
+title: "Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields"
+abstract: >-
+  Theorem A gives a lower bound of order (log x / log log x)^(2/(20-rho))
+  for distinct rational primes supporting geometric Picard rank jumps at
+  good places of norm at most x on projective K3 surfaces over number fields
+  with potentially good reduction everywhere and even rank 2 <= rho <= 16,
+  including real and complex multiplication. Proposition B gives the
+  classical odd-rank case and the exact density of jumps of size two in even
+  rank with Hodge endomorphism field Q. Under the same endomorphism
+  hypothesis and transcendental dimension at least five, Theorem C gives
+  density zero with a logarithmic saving for rational primes supporting
+  supersingular reduction in any residue degree. Proposition D gives an
+  abstract model with support count asymptotic to a^(1/a) (log x / log log
+  x)^(1/a) for a >= 3/2. The nine verification suites pass 15606 assertions
+  and detect all 20 mutations.
+authors:
+  - family-names: omoriray
+version: "1.0.0"
+date-released: 2026-12-30
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields"
+  authors:
+    - family-names: omoriray
+  year: 2026
+  month: 12
+  version: "1.0.0"
+  date-released: 2026-12-30
+  notes: "Preprint"
