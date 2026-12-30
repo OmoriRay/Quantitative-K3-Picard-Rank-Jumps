@@ -15,13 +15,13 @@ abstract: >-
   a number field Theorem C gives rational natural density for rational
   primes supporting supersingular reduction, positive exactly in the CM
   case. Then P_X(x) >>_X sqrt(x) / log x independently of the field degree.
-  Proposition D gives an abstract model with support count asymptotic to
+  For non-CM surfaces the refined prime count uses the exact cycle codimension in the induced image, with separate unconditional and tower GRH bounds. Proposition D gives an abstract model with support count asymptotic to
   a^(1/a) (log x / log log x)^(1/a) for every real a >= 1. Only for a > 1
   does this exclude a bound of order log x / log log x from the stated
-  estimates. Nine suites pass 14826 assertions and detect all 22 mutations.
+  estimates. Ten suites pass 14964 assertions and detect all 28 mutations.
 authors:
   - family-names: omoriray
-version: "2.0.0"
+version: "3.0.0"
 doi: "10.5281/zenodo.25772600"
 date-released: 2026-12-30
 license: MIT
@@ -32,7 +32,7 @@ preferred-citation:
     - family-names: omoriray
   year: 2026
   month: 12
-  version: "2.0.0"
+  version: "3.0.0"
   doi: "10.5281/zenodo.25772600"
   date-released: 2026-12-30
   notes: "Preprint"

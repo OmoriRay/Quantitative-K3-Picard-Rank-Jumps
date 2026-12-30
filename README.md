@@ -2,9 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25772600.svg)](https://doi.org/10.5281/zenodo.25772600)
 
-Preprint by omoriray. This local revision refines Theorem C of
-version 2.0.0 (December 30, 2026). The citation and archive metadata
-refer to that release.
+Preprint by omoriray. Version 3.0.0 (December 30, 2026).
 
 [Main PDF](paper/main.pdf) | [TLMS submission](paper/tlms-submission.pdf)
 
@@ -104,9 +102,6 @@ fibers and minima over solutions. Numerical convergence checks use floating
 point. These finite tests cannot prove geometric inputs or asymptotic
 statements.
 
-The archived v2.0.0 verification record reads
-"Nine suites pass 14826 assertions and detect all 22 mutations."
-
 ## AI assistance
 
 AI tools assisted literature searches, development and critical review
@@ -118,6 +113,6 @@ code and final text.
 ## Citation
 
 Cite omoriray, *Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields*,
-preprint, version 2.0.0 (2026), concept DOI `10.5281/zenodo.25772600`.
+preprint, version 3.0.0 (2026), concept DOI `10.5281/zenodo.25772600`.
 See [CITATION.cff](CITATION.cff).
 The manuscript and supplementary code are distributed under the MIT license.
