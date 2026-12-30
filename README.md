@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25772600.svg)](https://doi.org/10.5281/zenodo.25772600)
 
-Preprint by omoriray, version 1.0.0, December 30, 2026.
+Preprint by omoriray, version 2.0.0, December 30, 2026.
 
 [Main PDF](paper/main.pdf) | [TLMS submission](paper/tlms-submission.pdf)
 
@@ -12,28 +12,34 @@ For a projective K3 surface over a number field, a jump occurs when
 the geometric Picard rank increases at a good reduction.
 
 - **Theorem A** assumes potentially good reduction everywhere and even
-  geometric rank rho from 2 to 16. It covers real and complex multiplication
-  without any restriction on Hodge endomorphisms. At least a constant times
-  `(log x / log log x)^(2/(20-rho))` distinct rational primes support jumps
-  at places of norm at most x. If the supersingular locus contains a whole
-  component of the induced monodromy group over F, the stronger bound
-  `x^(1/[F:Q]) / log x` holds up to a constant.
-- **Proposition B** specializes the component-group density formula.
-  For even rank and Hodge endomorphism field Q, jumps of exactly two
-  have density zero for a trivial determinant character and one half
-  otherwise. Larger jumps have density zero. At odd rank every good
-  reduction jumps, independently of the endomorphism field.
-- **Theorem C** assumes Hodge endomorphism field Q and transcendental
-  dimension at least five. Rational primes supporting supersingular
-  reduction in any residue degree have density zero, with the weighted
-  sum of `log(p)/p` up to T equal to `o(log T)`. Serre's estimate yields
-  an upper bound of order `T / (log T)^(1+1/D_Gamma-epsilon)`, where
-  D_Gamma is the analytic dimension of the compact induced image.
-  No independence among conjugate representations is assumed.
-- **Proposition D** constructs nested rank-two lattices for every
-  `a >= 3/2`, including `b = 3`. The number of supporting primes up to x
-  is asymptotic to `a^(1/a) (log x / log log x)^(1/a)`. This establishes
-  sharpness for the stated inequalities. Geometric sharpness remains open.
+  geometric rank `2 <= rho <= 16`. With `a = (20-rho)/2`, the number of
+  jumping places of norm at most x and the number of distinct rational
+  primes below them satisfy `N_X(x) >= P_X(x) >>_X (log x / log log x)^(1/a)`.
+- **Theorem B** adds the non-CM hypothesis. Among the squarefree
+  integers in `(Y, 2Y]` coprime to the fixed excluded primes, every
+  subset of fixed relative size at least delta admits
+  `>>_X delta^(a+1) Y` distinct norms matched to distinct rational primes.
+  Each norm is represented by a special endomorphism over the auxiliary
+  field at a place above a jump with `log Nv <<_X Y^a log Y`.
+- **Proposition 1.1** records the classical odd-rank jump at every good
+  place. In even rank with Hodge endomorphism field Q, jumps of size two
+  have natural density zero for a trivial determinant character and one
+  half otherwise. Larger jumps have density zero.
+- **Theorem C** applies to every projective K3 over a number field.
+  The rational primes supporting supersingular reduction in any residue
+  degree have rational natural density, positive exactly for CM surfaces.
+  CM means the Mumford-Tate group is a torus, equivalently the Hodge
+  endomorphism field is CM of degree `22-rho`. In this case
+  `P_X(x) >>_X sqrt(x) / log x` independently of the field degree.
+  For non-CM surfaces the sum of `log(p)/p` over those primes up to T
+  is `o(log T)`. Their count is `O(T / (log T)^(1+1/D_Gamma-epsilon))`
+  for every positive epsilon, with D_Gamma the analytic dimension of the
+  compact induced image.
+- **Proposition D** gives an abstract rank-two model for every real
+  `a >= 1` with prime count asymptotic to
+  `a^(1/a) (log x / log log x)^(1/a)`. The stated inequalities alone
+  cannot force order `log x / log log x` for `a > 1`. At the endpoint
+  the model attains this order. Geometric sharpness remains open.
 
 ## Classical dependencies
 
@@ -59,12 +65,12 @@ the pixel comparison ran. Add `--compare-head` to compare decoded page
 commands against committed PDFs when present.
 
 Run `python -B scripts/verify_certificates.py` for the nine standard-library
-suites alone. They pass 15606 assertions and detect all 20 mutations.
-Tests separate synthetic Hadamard thresholds from integral Gram examples.
-They cover randomized hyperbolic bases, off-axis lifts, cyclic blocks,
-triality and both alternatives of the component dichotomy. The check of
-the asymptotic constant uses floating point. These finite checks cannot
-prove geometric inputs or asymptotic statements.
+suites alone. They pass 14826 assertions and detect all 22 mutations.
+The tests cover integral Gram matrices, lifting depths, weighted
+vertex covers, invariant coroots including triality, CM Frobenius cycles
+and the endpoint countermodel. Numerical convergence checks use floating
+point. These finite tests cannot prove geometric inputs or asymptotic
+statements.
 
 ## AI assistance
 
@@ -77,5 +83,6 @@ code and final text.
 ## Citation
 
 Cite omoriray, *Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields*,
-preprint, version 1.0.0 (2026), DOI `10.5281/zenodo.25772600` (v1.0.0: `10.5281/zenodo.25772601`). See [CITATION.cff](CITATION.cff).
+preprint, version 2.0.0 (2026), concept DOI `10.5281/zenodo.25772600`.
+See [CITATION.cff](CITATION.cff).
 The manuscript and supplementary code are distributed under the MIT license.

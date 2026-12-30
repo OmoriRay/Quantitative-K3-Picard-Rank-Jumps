@@ -71,7 +71,7 @@ const python = windows ? 'python' : 'python3';
 const summary = run(python, ['-B', 'scripts/verify_certificates.py']);
 process.stdout.write(summary);
 const [, checks, mutations] = /PASS: (\d+) assertions, (\d+) mutations caught/.exec(summary);
-assert.equal(mutations, '20');
+assert.equal(mutations, '22');
 for (const path of [...bases.map(b => b + '.tex'), 'README.md', '.zenodo.json', 'CITATION.cff'])
   assert(read(path).replace(/\s+/g, ' ').includes(checks + ' assertions and detect all ' + mutations + ' mutations'),
     'Stale software verification counts in ' + path);

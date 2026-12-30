@@ -1,7 +1,7 @@
 """Finite arithmetic certificates for Sections 4-7. Run with Python >= 3.11."""
 from collections import Counter
 from fractions import Fraction
-from itertools import combinations, permutations, product
+from itertools import combinations, combinations_with_replacement, permutations, product
 from math import factorial, gcd, isqrt, lcm, log, exp, prod
 from random import Random
 
@@ -130,13 +130,12 @@ def gram():
             # For h=1 columns 0 and 1 coincide, so a single minor suffices.
             check(abs(det([x if h == 2 else x[:1]+x[2:] for x in coords])) == index)
             g = matrix(rows, pairing)
-            check(divisible(g, b, q))
             check(det(g) == (2*q if h == 1 else -q*q)*index**2)
 
 
 def smith():
-    for p, a, b in product(primes, range(3), range(3)):
-        x, y = p**min(a, b), p**max(a, b)
+    for p, (a, b) in product(primes, combinations_with_replacement(range(3), 2)):
+        x, y = p**a, p**b
         m = [[x, x], [2*x, 2*x+y], [3*x, 3*x+y]]
         check(list(smith_factors(m)) == [x, y])
         for s in range(1, 6):
@@ -165,7 +164,7 @@ def artin():
             for i in range(1, n):
                 rows[i] = add(rows[i], 2, rows[i-1])
             g = matrix(rows, lambda x, y: dot([a*b for a, b in zip(d, x)], y))
-            check(elementary(g, p) and list(smith_factors(g)) == d)
+            check(list(smith_factors(g)) == d)
             for minor in minors(g, n-1):
                 check(minor % p == 0)
         bad = diag([1]*5 + [p*p])
@@ -202,7 +201,7 @@ def integral_bounds():
         divisor = gram_divisor(b, b+1, q)
         check(divisor == 2*q and gcd(q, 2) == 1)
         check(det(g) == 3**(b//2)*divisor and det(g) % (4*q) != 0)
-        check(det(g) <= 2**(b+1)*q and hadamard(b+1, divisor, q))
+        check(det(g) <= 2**(b+1)*q)
     # For b=3 an even integral Gram matrix can have odd determinant.
     g = [[2, -1, 0, 0], [-1, 2, 0, 0], [0, 0, 2, 1], [0, 0, 1, 6]]
     check(det(g) == 33 and det(g) % gram_divisor(3, 4, 11) == 0)
@@ -212,7 +211,6 @@ def integral_bounds():
         g = diag([2*x for x in norms])
         divisor = gram_divisor(b, j, p**s)
         check(det(g) % divisor == 0 and det(g) == 2**j*prod(norms))
-        check(hadamard(j, divisor, prod(norms)))
 
 
 def minkowski():
@@ -289,39 +287,72 @@ def model_ratio(a, k):
     return (1-exp(-log_A))*exp(log_A-(log_log_x-log(log_log_x))/a)
 
 
-def countermodel():
-    # For m <= 512 and a=2, A>=3 has p_A > m. On the axis the
-    # actual p_A is immaterial whenever d < (2A)^(A^2).
-    ps = {1: 3, 2: 257}
-    for A, p in ps.items():
-        lo = (2*A)**(A*A)
-        check(lo < p < 2*lo and all(p % i for i in range(2, isqrt(p)+1)))
-    axis, off = Counter(), Counter()
-    for A in range(1, 513):
-        p = ps.get(A)
-        radius = isqrt(512//A)
-        height = isqrt(512//p) if p else 0
-        step = 1
-        while step <= radius:
-            for u in range(-radius, radius+1):
-                for v in range(-height, height+1):
-                    m = A*u*u + (p or 0)*v*v
-                    if 0 < m <= 512 and u % step == v % step == 0:
-                        (off if v else axis)[m, A] += 1
-            if not p:
-                break
-            step *= p
-    for m in range(1, 513):
+def finite_models():
+    # List all p_A <= 512. Above that cutoff only the first axis
+    # layer can contribute. The A=1 lattice is common to both models.
+    models = {1: {1: 3, 2: 17, 3: 223}, 2: {1: 3, 2: 257}}
+    limit = 512
+    off = {}
+    for a, ps in models.items():
+        k = len(ps)+1
+        check((2*k)**(k**a) > limit)
+        for A, p in ps.items():
+            if (A, p) in off:
+                continue
+            lo = (2*A)**(A**a)
+            check(lo < p < 2*lo and all(p % i for i in range(2, isqrt(p)+1)))
+            counts = Counter()
+            for u in range(-isqrt(limit//A), isqrt(limit//A)+1):
+                for v in range(1, isqrt((limit-A*u*u)//p)+1):
+                    m = A*u*u + p*v*v
+                    step = 1
+                    while u % step == v % step == 0:
+                        counts[m] += 2
+                        step *= p
+            off[A, p] = counts
+            for m in range(p, limit+1):
+                check(counts[m] == off_axis(A, p, m) <= 2*(2*isqrt(m//A)+1)*m.bit_length())
+
+        for m in range(1, limit+1):
+            cost = sum(off[A, p][m]*log(p) for A, p in ps.items())
+            if cost:
+                check(cost <= 12*m**0.5*log(2*m)**(2+1/a))
+
+    # For A > 1 even the first nontrivial multiple on the axis
+    # exceeds the cutoff. Thus the axis counts agree in both models.
+    check(all(A*p*p > limit for ps in models.values() for A, p in ps.items() if A > 1))
+    axis = [Counter() for _ in range(limit+1)]
+    for A in range(1, limit+1):
+        for u in range(1, isqrt(limit//A)+1):
+            axis[A*u*u][A] += 2
+    step = 3
+    while step*step <= limit:
+        for u in range(step, isqrt(limit)+1, step):
+            axis[u*u][1] += 2
+        step *= 3
+    for m in range(1, limit+1):
         expected = {}
         for d in range(1, isqrt(m)+1):
             if m % (d*d) == 0:
                 A = m//(d*d)
-                expected[A] = 2*(1 + (vp(d, ps[A]) if A in ps else 0))
-        check({A: n for (k, A), n in axis.items() if k == m} == expected)
-        check(sum(n*A*A for A, n in expected.items()) <= 4*m*m)
-        for A, p in ps.items():
-            radius = isqrt(m//A)
-            check(off[m, A] == off_axis(A, p, m) <= 2*(2*radius+1)*m.bit_length())
+                expected[A] = 2*(1 + (vp(d, 3) if A == 1 else 0))
+        check(axis[m] == expected)
+        # A/m <= 1, so the normalized sum is largest at a=1.
+        check(sum(n*A for A, n in axis[m].items()) <= 6*m)
+
+
+def countermodel():
+    finite_models()
+    # Integral bounds for the remaining tail at a=1 bracket the limit.
+    left, right = 0, 4
+    partial = 0
+    for n in range(1, 4097):
+        partial += (1+log(n))/n**2
+        if n in (4, 16, 256, 4096):
+            lower = partial+(2+log(n+1))/(n+1)
+            upper = partial+(2+log(n))/n
+            check(left < lower < upper < right)
+            left, right = lower, upper
 
     # Third actual Bertrand prime choice, plus deeper non-axis lifts.
     p3 = 10077721
@@ -332,14 +363,61 @@ def countermodel():
             counts = list(off_layers(A, p, m))
             check(len(counts) == depth and counts[-1] >= (4 if u else 2))
             check(sum(counts) == off_axis(A, p, m))
-    for a in (1.5, 2, 2.5, 3, 9):
+    for a in (1, 1.5, 2, 2.5, 3, 9):
+        endpoints = [A**a*log(2*A) for A in range(1, 65)]
+        check(all(x+log(2) < y for x, y in zip(endpoints, endpoints[1:])))
         limit = a**(1/a)
-        errors = [abs(model_ratio(a, t)/limit-1) for t in (100, 1000, 20000)]
+        errors = [abs(model_ratio(a, t)/limit-1) for t in (100, 1000, 100000)]
         check(errors[0] > errors[1] > errors[2] and errors[-1] < 0.0005)
 
 
 def length(layers, m, start=1, exclude=None):
     return sum(layer[m] for layer in layers[start-1:] if not exclude or m % exclude)
+
+
+def maximal(edges):
+    pairs = []
+    U, P = set(), set()
+    for m, p in edges:
+        if m not in U and p not in P:
+            pairs.append((m, p))
+            U.add(m)
+            P.add(p)
+    return pairs, U, P
+
+
+def matching():
+    # Diagonal forms with coefficients in (Y, 2Y] represent precisely
+    # those coefficients in this interval, via the signed unit vectors.
+    Y = 20
+    sample = [m for m in range(Y+1, 2*Y+1)
+              if gcd(m, 6) == 1 and all(m % (d*d) for d in range(2, isqrt(m)+1))]
+    # Two places above 41 and one over each other prime. Weights are
+    # positive integers to keep the cover calculation exact.
+    places = [(41, sample[:2]), (41, sample[2:4]), (43, sample[1:4]),
+              (47, sample[::2]), (53, sample[-2:])]
+    weights = Counter()
+    for i, (p, form) in enumerate(places, 1):
+        for vector in product((-1, 0, 1), repeat=len(form)):
+            m = dot(form, [x*x for x in vector])
+            if Y < m <= 2*Y:
+                weights[m, p] += i
+    for size in range(len(sample)+1):
+        for subset in combinations(sample, size):
+            edges = {e: w for e, w in weights.items() if e[0] in subset}
+            pairs, U, P = maximal(edges)
+            check(len(U) == len(P) == len(pairs) and
+                  all(m in subset and any(p == q and m in form for q, form in places)
+                      for m, p in pairs))
+            check(all(m in U or p in P for m, p in edges))
+            left = sum(w for (m, p), w in edges.items() if m in U)
+            right = sum(w for (m, p), w in edges.items() if p in P)
+            check(sum(edges.values()) <= left+right)
+            remaining = [(p, form) for p, form in places if set(form) & (set(subset)-U)]
+            check(len(remaining) <= 2*len(pairs) and all(p in P for p, _ in remaining))
+    # A maximal matching need not have maximum size.
+    path = [(23, 41), (23, 43), (29, 41)]
+    check(len(maximal(path)[0]) == 1 and len(maximal(reversed(path))[0]) == 2)
 
 
 def counting():
@@ -385,6 +463,7 @@ def counting():
             decay = sum(Fraction(1, divisors[depth//e]) for depth in range(6*e))
             check(decay < e/(1-Fraction(1, p**(j-4))))
     countermodel()
+    matching()
 
 
 def pd_value(p, j, s):
@@ -399,35 +478,107 @@ def pd():
         check(pd_value(2, 2**r, 1) == 1)
 
 
-def diagram(kind, m):
-    # Directed edge weights retain the two root lengths in B.
-    edges = {(i, i+1): 1 for i in range(m-1)}
-    if kind == 'D':
-        del edges[m-2, m-1]
-        edges[m-3, m-1] = 1
-    edges.update({(j, i): w for (i, j), w in edges.items()})
+def cycle_lengths(perm):
+    unseen = set(range(len(perm)))
+    while unseen:
+        i, size = min(unseen), 0
+        while i in unseen:
+            unseen.remove(i)
+            i, size = perm[i], size+1
+        yield size
+
+
+def cartan(kind, m):
+    # Row i pairs the simple root i with the simple coroots.
+    a = diag([2]*m)
+    for i in range(1, m):
+        j = i-2 if kind == 'D' and i == m-1 else i-1
+        a[i][j] = a[j][i] = -1
     if kind == 'B':
-        edges[m-2, m-1] = 2
-    leaves = [0, 2, 3] if kind == 'D' and m == 4 else [m-2, m-1]
-    for perm in permutations(leaves):
+        a[-2][-1] = -2
+    if kind == 'C':
+        a[-1][-2] = -2
+    return a
+
+
+def positive_coroots(a):
+    # Weyl closure in the simple coroot basis.
+    todo = list(map(tuple, diag([1]*len(a))))
+    seen = set(todo)
+    while todo:
+        x = todo.pop()
+        for i, row in enumerate(a):
+            y = list(x)
+            y[i] -= dot(row, x)
+            y = tuple(y)
+            if y not in seen:
+                seen.add(y)
+                todo.append(y)
+    return {x for x in seen if min(x) >= 0}
+
+
+def diagram(kind, m):
+    a = cartan(kind, m)
+    if kind == 'A':
+        nodes = range(m)
+        candidates = (nodes, reversed(nodes)) if m > 1 else (nodes,)
+    else:
+        nodes = [0, 2, 3] if kind == 'D' and m == 4 else [m-2, m-1]
+        candidates = permutations(nodes)
+    for perm in candidates:
         f = list(range(m))
-        for i, j in zip(leaves, perm):
+        for i, j in zip(nodes, perm):
             f[i] = j
-        if any(edges.get((f[i], f[j])) != w for (i, j), w in edges.items()):
-            continue
-        unseen = set(range(m))
-        cycles = []
-        while unseen:
-            i, size = min(unseen), 0
-            while i in unseen:
-                unseen.remove(i)
-                i, size = f[i], size+1
-            cycles.append(size)
-        yield lcm(*cycles), len(cycles)
+        if all(a[f[i]][f[j]] == a[i][j] for i, j in product(range(m), repeat=2)):
+            yield f
 
 
-def valid_tori(cases, m):
-    return all(rank >= 1 and rank == m-order+1 for order, rank in cases)
+def invariant_coroots():
+    for kind, start in (('A', 1), ('B', 2), ('C', 2), ('D', 3)):
+        for m in range(start, 11):
+            a = cartan(kind, m)
+            roots = positive_coroots(a)
+            size = dict(A=m*(m+1)//2, B=m*m, C=m*m, D=m*(m-1))
+            check(len(roots) == size[kind])
+            lam = tuple(map(sum, zip(*roots)))
+            check([dot(row, lam) for row in a] == [2]*m)
+            actions = list(diagram(kind, m))
+            orders = Counter(lcm(*cycle_lengths(f)) for f in actions)
+            if kind == 'D' and m == 4:
+                check(orders == {1: 1, 2: 3, 3: 2})
+            else:
+                check(orders == ({1: 1, 2: 1} if kind in 'AD' and m > 1 else {1: 1}))
+            for f in actions:
+                check({tuple(x[i] for i in f) for x in roots} == roots)
+                # Two interchanged factors with diagram action on return.
+                # Append a central torus, inverted on return (unitary case).
+                def act(x):
+                    left, right = x
+                    return (tuple(right[i] for i in f) + (-right[-1],), left)
+
+                cochar = (lam+(0,),)*2
+                check(act(cochar) == cochar)
+                # At t=2, exponents add. Track h^D on a regular test
+                # tuple and (h lambda(2))^D on the identity separately.
+                D = factorial(2)*120
+                probe = (tuple(range(1, m+2)), tuple(range(m+2, 2*m+3)))
+                image, shift = probe, ((0,)*(m+1),)*2
+                for _ in range(D):
+                    image = act(image)
+                    shift = act(tuple(tuple(add(x, 1, y)) for x, y in zip(shift, cochar)))
+                check(image == probe)
+                for i, projection in enumerate(cochar):
+                    check(any(projection[:-1]) and shift[i] == tuple(D*c for c in projection))
+
+
+def cm_cycles():
+    # An order-two element can act trivially on all embeddings of F.
+    for d in range(1, 8):
+        types = {tuple(sorted(cycle_lengths(f))) for f in permutations(range(d))
+                 if all(f[f[i]] == i for i in range(d))}
+        check(types == {(1,)*(d-2*k) + (2,)*k for k in range(d//2+1)})
+        for cycles in types:
+            check(all(within_cutoff(p, f, p*p) for f in cycles for p in primes))
 
 
 def mul(a, b):
@@ -458,28 +609,6 @@ def induced(perm, maps):
 
 def block(a, i, m):
     return [row[m*i:m*(i+1)] for row in a[m*i:m*(i+1)]]
-
-
-def twisted_returns():
-    # Action on the simple root lines of D4. Node 1 is central.
-    unit = diag([1]*4)
-    triality = induced([2, 1, 3, 0], [[[1]]]*4)
-    reflection = induced([0, 1, 3, 2], [[[1]]]*4)
-    h = diag([1, 2, 3, 4])
-    for theta, order in ((unit, 1), (reflection, 2), (triality, 3)):
-        check(power(theta, order) == unit and
-              all(power(theta, i) != unit for i in range(1, order)))
-        for r in range(1, 5):
-            # The twist is on the outgoing arrow, h on the returning arrow.
-            arrows = [theta]+[unit]*(r-1)
-            arrows[-1] = mul(h, arrows[-1])
-            cycle = induced(list(range(1, r))+[0], arrows)
-            check(block(power(cycle, r), 0, 4) == mul(h, theta))
-            check(block(power(cycle, 6*r), 0, 4) == power(mul(h, theta), 6))
-            fixed = diag([2, 1, 2, 2])
-            arrows[-1] = mul(fixed, theta) if r == 1 else fixed
-            cycle = induced(list(range(1, r))+[0], arrows)
-            check(block(power(cycle, 6*r), 0, 4) == diag([64, 1, 64, 64]))
 
 
 def torus(t):
@@ -535,7 +664,7 @@ def component_samples():
     D = factorial(d)*R
     for perm, f in (([0, 1, 2], 1), ([1, 2, 0], 3), ([2, 0, 1], 3)):
         for invert in (False, True):
-            # Diagonal torus times C3 gives case 1. Adjoining inversion
+            # The diagonal torus times C3 has no component in Z. Inversion
             # adds components in Z, since every cycle has odd length.
             hits = []
             for t in (1, 2, 3):
@@ -561,7 +690,8 @@ def component_samples():
 
 
 def density():
-    twisted_returns()
+    invariant_coroots()
+    cm_cycles()
     component_samples()
     finite_quotient()
     # Generic and exceptional sign components in dimension six.
@@ -575,26 +705,19 @@ def density():
         scaled = [[int(30*x) for x in row] for row in g]
         check(det(scaled) == sign*30**6)
         check(sum(row[i] == 1 for i, row in enumerate(fixed)) == jump)
-    for m in range(2, 11):
-        check(list(diagram('B', m)) == [(1, m)])
-        if m >= 3:
-            cases = list(diagram('D', m))
-            check(valid_tori(cases, m))
-            check(Counter(order for order, _ in cases) ==
-                  ({1: 1, 2: 3, 3: 2} if m == 4 else {1: 1, 2: 1}))
     # phi(r)^2 >= r/2 by prime powers. Independently reconstruct R_n
     # from the maximal allowed powers of each prime.
     phi = [sum(gcd(k, r) == 1 for k in range(1, r+1)) for r in range(883)]
-    for n in range(5, 22):
+    for n in range(2, 22):
         orders = [r for r in range(1, 2*n*n+1) if phi[r] <= n]
         R = lcm(*orders)
         powers = [max(q**j for j in range(1, 8) if (q-1)*q**(j-1) <= n)
                   for q in range(2, n+2) if phi[q] == q-1]
         check(R == prod(powers))
-        for d in range(1, 9):
-            D = factorial(d)*R
-            for f in range(1, d+1):
-                check(D % (f*R) == 0 and (D//f) % 6 == 0)
+    for d in range(1, 9):
+        D = factorial(d)
+        for f in range(1, d+1):
+            check(D % f == 0)
 
 
 def mutations():
@@ -603,15 +726,17 @@ def mutations():
     g = diag([1]*b+[p, p])
     bad = diag([1]*b+[1, p*p])
     triality = list(diagram('D', 4))
+    coroots = positive_coroots(cartan('D', 4))
+    lam = tuple(map(sum, zip(*coroots)))
     # Check the control and then change just one input or decision rule.
     def index_ok(rows):
         return gcd(*minors(rows, 2)) == p*p
 
     def orders_ok(cases):
-        return {o for o, _ in cases} == {1, 2, 3}
+        return {lcm(*cycle_lengths(f)) for f in cases} == {1, 2, 3}
 
-    def torus_test(predicate):
-        return predicate(triality) and not predicate([(3, 0)])
+    def fixed_nonzero(x):
+        return any(x) and all(tuple(x[i] for i in f) == x for f in triality)
 
     def group_test(predicate):
         return predicate(g, p) and not predicate(bad, p)
@@ -642,8 +767,13 @@ def mutations():
     conjugate = mul(mul(rotation, inversion), power(rotation, 2))
     case2 = induced([1, 2, 0], [mul(torus(2), swap)]*3)
 
+    star = {(23, 41): 2, (23, 43): 3}
+    _, U, P = maximal(star)
+    covered = sum(w for (m, q), w in star.items() if q in P)
+    left = sum(w for (m, q), w in star.items() if m in U)
     paid = length(layers, p) >= 4
     mutants = {
+        'omitted norm endpoints': (covered+left >= sum(star.values()), covered >= sum(star.values())),
         'lost column': (divisible(g, b, p), divisible(diag([1]*b+[1, p]), b, p)),
         'saturated witness': (index_ok(diag([1, p*p])), index_ok(diag([1, 1]))),
         'lost first layer': (paid, length(layers, p, start=2) >= 4),
@@ -651,9 +781,9 @@ def mutations():
         'norm for prime': (divisible(g, b, p), divisible(g, b, p*p)),
         'determinant only': (group_test(elementary), group_test(lambda a, q: det(a) % (q*q) == 0)),
         'dyadic PD': (pd_value(3, 2, 1) >= 2, pd_value(2, 2, 1) >= 2),
-        'lost triality': (orders_ok(triality), orders_ok([x for x in triality if x[0] != 3])),
-        'unchecked torus': (torus_test(lambda a: valid_tori(a, 4)),
-                            torus_test(lambda a: all(o in (1, 2, 3) for o, _ in a))),
+        'lost triality': (orders_ok(triality), orders_ok([f for f in triality if 3 not in cycle_lengths(f)])),
+        'zero projection': (fixed_nonzero(lam), fixed_nonzero((0,)*4)),
+        'lost positive coroot': (fixed_nonzero(lam), fixed_nonzero(add(lam, -1, (1, 0, 0, 0)))),
         'wrong dimension': (bound(6), bound(5)),
         'lost parity': (parity_test(gram_divisor(4, 5, 11)), parity_test(11)),
         'parity at odd b': (33 % gram_divisor(3, 4, 11) == 0, 33 % 22 == 0),

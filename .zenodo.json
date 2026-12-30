@@ -2,7 +2,7 @@
   "title": "Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-30",
   "creators": [
     {
@@ -10,7 +10,7 @@
     }
   ],
   "license": "MIT",
-  "description": "Theorem A gives a lower bound of order (log x / log log x)^(2/(20-rho)) for distinct rational primes supporting geometric Picard rank jumps at good places of norm at most x on projective K3 surfaces over number fields with potentially good reduction everywhere and even rank 2 <= rho <= 16, including real and complex multiplication. Proposition B gives the classical odd-rank case and the exact density of jumps of size two in even rank with Hodge endomorphism field Q. Under the same endomorphism hypothesis and transcendental dimension at least five, Theorem C gives density zero with a logarithmic saving for rational primes supporting supersingular reduction in any residue degree. Proposition D gives an abstract model with support count asymptotic to a^(1/a) (log x / log log x)^(1/a) for a >= 3/2. The nine verification suites pass 15606 assertions and detect all 20 mutations. AI tools assisted literature searches, argument development and review, drafting and intermediate calculations. OpenAI Codex assisted with verification code, typesetting and repository preparation. The sole human author omoriray takes responsibility for the arguments, references, code and final text.",
+  "description": "Theorem A gives N_X(x) >= P_X(x) >>_X (log x / log log x)^(2/(20-rho)) for good places with a geometric Picard rank jump and the distinct rational primes below them, for projective K3 surfaces over number fields with potentially good reduction everywhere and even rank 2 <= rho <= 16. In the non-CM case Theorem B matches linearly many distinct squarefree norms to distinct witnessing primes in every fixed positive proportion of the dyadic sample. Proposition 1.1 records the odd-rank jump and the exact density of jumps of size two in even rank with Hodge endomorphism field Q. For every projective K3 surface over a number field Theorem C gives rational natural density for rational primes supporting supersingular reduction, positive exactly in the CM case. Then P_X(x) >>_X sqrt(x) / log x independently of the field degree. Proposition D gives an abstract model with support count asymptotic to a^(1/a) (log x / log log x)^(1/a) for every real a >= 1. Only for a > 1 does this exclude a bound of order log x / log log x from the stated estimates. Nine suites pass 14826 assertions and detect all 22 mutations. AI tools assisted literature searches, argument development and review, drafting and intermediate calculations. OpenAI Codex assisted with verification code, typesetting and repository preparation. The sole human author omoriray takes responsibility for the arguments, references, code and final text.",
   "keywords": [
     "K3 surfaces",
     "Picard rank",
