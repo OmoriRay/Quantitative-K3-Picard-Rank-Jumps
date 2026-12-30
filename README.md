@@ -1,5 +1,7 @@
 # Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25772600.svg)](https://doi.org/10.5281/zenodo.25772600)
+
 Preprint by omoriray, version 1.0.0, December 30, 2026.
 
 [Main PDF](paper/main.pdf) | [TLMS submission](paper/tlms-submission.pdf)
@@ -75,5 +77,5 @@ code and final text.
 ## Citation
 
 Cite omoriray, *Quantitative Picard Rank Jumps for K3 Surfaces over Number Fields*,
-preprint, version 1.0.0 (2026). See [CITATION.cff](CITATION.cff).
+preprint, version 1.0.0 (2026), DOI `10.5281/zenodo.25772600` (v1.0.0: `10.5281/zenodo.25772601`). See [CITATION.cff](CITATION.cff).
 The manuscript and supplementary code are distributed under the MIT license.
