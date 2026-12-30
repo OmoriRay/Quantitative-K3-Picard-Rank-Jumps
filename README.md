@@ -2,7 +2,9 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25772600.svg)](https://doi.org/10.5281/zenodo.25772600)
 
-Preprint by omoriray, version 2.0.0, December 30, 2026.
+Preprint by omoriray. This local revision refines Theorem C of
+version 2.0.0 (December 30, 2026). The citation and archive metadata
+refer to that release.
 
 [Main PDF](paper/main.pdf) | [TLMS submission](paper/tlms-submission.pdf)
 
@@ -32,14 +34,41 @@ the geometric Picard rank increases at a good reduction.
   endomorphism field is CM of degree `22-rho`. In this case
   `P_X(x) >>_X sqrt(x) / log x` independently of the field degree.
   For non-CM surfaces the sum of `log(p)/p` over those primes up to T
-  is `o(log T)`. Their count is `O(T / (log T)^(1+1/D_Gamma-epsilon))`
-  for every positive epsilon, with D_Gamma the analytic dimension of the
-  compact induced image.
+  is `o(log T)`. The bounds below imply the v2 estimate
+  `O(T / (log T)^(1+1/D_Gamma-epsilon))` for every positive epsilon.
 - **Proposition D** gives an abstract rank-two model for every real
   `a >= 1` with prime count asymptotic to
   `a^(1/a) (log x / log log x)^(1/a)`. The stated inequalities alone
   cannot force order `log x / log log x` for `a > 1`. At the endpoint
   the model attains this order. Geometric sharpness remains open.
+
+### Theorem C in the non-CM case
+
+Fix a prime ell and let `D_Gamma` be the analytic dimension of the compact
+induced image. For each permutation and each cycle J, restrict its setwise
+stabilizer to the blocks in J, retaining their permutation. Write x for
+the restriction of an element in that permutation fiber. The exceptional
+condition on J is `x^D = 1` for `D = [F:Q]! R_n`.
+
+At a solution the rank of the power differential equals the fixed
+dimension of Ad(x) on the Lie algebra of the actual projected image.
+The conjugation orbit fills the local solution manifold, and restriction
+is a submersion. Thus this dimension is the exact local codimension of
+the cycle condition. Take the minimum `c_Gamma` over attained solutions
+and cycles, skipping empty branches. The identity supplies a solution.
+Componentwise properness gives `c_Gamma >= 1` without assuming independent
+blocks. The union has M-dimension `D_Gamma - c_Gamma`.
+
+With `alpha = c_Gamma / D_Gamma`, Serre (1981), Theorems 8 and 10, gives
+the following upper bounds for the rational prime count up to T.
+
+| Hypothesis | Bound | Scale |
+| --- | --- | --- |
+| Unconditional | `O(Li(T) / e(T)^alpha)` | `e(T) = log T / ((log log T)^2 log log log T)` |
+| Tower GRH | `O(Li(T) / e_R(T)^alpha)` | `e_R(T) = sqrt(T) / (log T)^2` |
+
+Tower GRH concerns the Dedekind zeta functions of all finite Galois
+fields cut out by open normal subgroups of the induced image.
 
 ## Classical dependencies
 
@@ -64,13 +93,19 @@ already available, rendered RGB pixels at 144 dpi. It reports whether
 the pixel comparison ran. Add `--compare-head` to compare decoded page
 commands against committed PDFs when present.
 
-Run `python -B scripts/verify_certificates.py` for the nine standard-library
-suites alone. They pass 14826 assertions and detect all 22 mutations.
+Run `python -B scripts/verify_certificates.py` for the standard-library tests.
+Ten suites pass 14964 assertions and detect all 28 mutations.
 The tests cover integral Gram matrices, lifting depths, weighted
 vertex covers, invariant coroots including triality, CM Frobenius cycles
-and the endpoint countermodel. Numerical convergence checks use floating
+and the endpoint countermodel. The cycle suite compares the power
+derivative with direct matrix differentiation, tests orbit tangents and
+distinguishes diagonal from independent blocks. It also tests empty
+fibers and minima over solutions. Numerical convergence checks use floating
 point. These finite tests cannot prove geometric inputs or asymptotic
 statements.
+
+The archived v2.0.0 verification record reads
+"Nine suites pass 14826 assertions and detect all 22 mutations."
 
 ## AI assistance
 

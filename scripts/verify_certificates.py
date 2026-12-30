@@ -720,6 +720,97 @@ def density():
             check(D % f == 0)
 
 
+def matrix_sum(a, b, scale=1):
+    return [add(u, scale, v) for u, v in zip(a, b)]
+
+
+def rank(a):
+    # Small integral matrices, including rectangular projections.
+    return next((k for k in range(min(len(a), len(a[0])), 0, -1)
+                 if any(minors(a, k))), 0)
+
+
+def differential(action, D):
+    identity = diag([1]*len(action))
+    total = diag([0]*len(action))
+    for _ in range(D):
+        total = matrix_sum(identity, mul(action, total))
+    return total
+
+
+def cycle_minimum(samples, D):
+    # Each pair records the block matrix and its action on the actual Lie image.
+    return min((rank(differential(action, D)) for x, action in samples
+                if power(x, D) == diag([1]*len(x))), default=None)
+
+
+def skew_blocks(v):
+    # Cross product matrices for the two axial vectors.
+    def skew(x, y, z):
+        return [[0, -z, y], [z, 0, -x], [-y, x, 0]]
+
+    return induced([0, 1], [skew(*v[:3]), skew(*v[3:])])
+
+
+def cycle_codimension():
+    # SO(3) acts on its Lie algebra as on axial vectors. With independent
+    # blocks the adjoint action permutes the summands with the same arrows.
+    # For diagonal blocks the action is restricted to the diagonal Lie algebra.
+    identity = diag([1]*3)
+    half = diag([-1, -1, 1])
+    quarter = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+    third = induced([1, 2, 0], [[[1]]]*3)
+    D = factorial(3)*12  # R_3 = 12
+    samples = []
+    for a, b in product((identity, half, quarter, third), repeat=2):
+        x = induced([1, 0], [a, b])
+        check(power(x, D) == diag([1]*6))
+        # A fixed pair is determined by a vector fixed by the return ba.
+        cases = [(x, 3 if mul(b, a) == identity else 1)]
+        if a == b:
+            check(mul(x, identity+identity) == a+a)
+            cases.append((a, 3 if a == identity else 1))
+        for action, expected in cases:
+            m = len(action)
+            unit = diag([1]*m)
+            orbit = matrix_sum(unit, action, -1)
+            dp = differential(action, D)
+            check(mul(dp, dp) == [[D*v for v in row] for row in dp])
+            check(mul(dp, orbit) == diag([0]*m))
+            check(rank(dp) == m-rank(orbit) == expected)
+            # Project away a third, independent Lie summand.
+            projection = [row+[0]*3 for row in unit]
+            check(rank(mul(dp, projection)) == expected)
+            check(cycle_minimum([(x, action)], D) == expected)
+        if a == b:
+            samples.append((x, a))
+
+    # Differentiate successive matrix products independently of averaging.
+    x = induced([1, 0], [quarter, third])
+    dp = differential(x, D)
+    for v in diag([1]*6):
+        dx = mul(skew_blocks(v), x)
+        y, dy = diag([1]*6), diag([0]*6)
+        for _ in range(D):
+            y, dy = mul(y, x), matrix_sum(mul(dy, x), mul(y, dx))
+        check(dy == skew_blocks([dot(row, v) for row in dp]))
+
+    # Project the nonconsecutive cycle {0, 2} away from a non-torsion block.
+    other = [[3, -4, 0], [4, 3, 0], [0, 0, 5]]
+    other = [[Fraction(v, 5) for v in row] for row in other]
+    g = induced([2, 1, 0], [quarter, other, third])
+    indices = [0, 1, 2, 6, 7, 8]
+    check([[g[i][j] for j in indices] for i in indices] == x)
+    raised = power(g, D)
+    check([block(raised, i, 3) == identity for i in range(3)] == [True, False, True])
+    # A torus element can act trivially on its Lie algebra without being torsion.
+    miss = (torus(2), [[1]])
+    check(cycle_minimum([], D) is None)
+    check(cycle_minimum([miss], D) is None)
+    check(cycle_minimum([miss, samples[0]], D) == 3)
+    check(cycle_minimum([miss, *samples], D) == 1)
+
+
 def mutations():
     p, b = 3, 4
     layers = [Counter({3: 2}), Counter({3: 2})]
@@ -797,6 +888,26 @@ def mutations():
             any(supports(conjugate, 3, 720)), conjugate == inversion),
         'case 2 cutoff': (cutoff_test(within_cutoff), cutoff_test(lambda p, d, x: p <= x)),
     }
+    half = diag([-1, -1, 1])
+    x = induced([1, 0], [half, half])
+    diagonal = (x, half)
+    independent = (x, x)
+    dp = differential(half, 72)
+    orbit = matrix_sum(diag([1]*3), half, -1)
+    miss = (torus(2), [[1]])
+    identity_pair = (induced([1, 0], [diag([1]*3)]*2), diag([1]*3))
+    mutants.update({
+        'ambient instead of diagonal': (cycle_minimum([diagonal], 72) == 1,
+                                        cycle_minimum([independent], 72) == 1),
+        'forget block permutation': (cycle_minimum([independent], 72) == 3,
+                                     rank(differential(induced([0, 1], [half]*2), 72)) == 3),
+        'truncate average': (rank(dp) == 1, rank(differential(half, 71)) == 1),
+        'orbit rank as codimension': (rank(dp) == 1, rank(orbit) == 1),
+        'test only adjoint power': (cycle_minimum([miss], 72) is None,
+                                    cycle_minimum([(miss[1], miss[1])], 72) is None),
+        'first attained only': (cycle_minimum([identity_pair, diagonal], 72) == 1,
+                                cycle_minimum([identity_pair], 72) == 1),
+    })
     for name, (control, accepted) in mutants.items():
         message = "surviving mutation: " if control else "invalid control: "
         check(control and not accepted, message + name)
@@ -804,7 +915,8 @@ def mutations():
 
 
 if __name__ == '__main__':
-    for suite in (crystal, gram, smith, artin, minkowski, counting, pd, density, mutations):
+    for suite in (crystal, gram, smith, artin, minkowski, counting, pd, density,
+                  cycle_codimension, mutations):
         before = checks
         caught = suite()
         print(f'{suite.__name__}: {checks-before} assertions')

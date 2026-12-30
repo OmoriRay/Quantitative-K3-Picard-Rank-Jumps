@@ -71,10 +71,16 @@ const python = windows ? 'python' : 'python3';
 const summary = run(python, ['-B', 'scripts/verify_certificates.py']);
 process.stdout.write(summary);
 const [, checks, mutations] = /PASS: (\d+) assertions, (\d+) mutations caught/.exec(summary);
-assert.equal(mutations, '22');
-for (const path of [...bases.map(b => b + '.tex'), 'README.md', '.zenodo.json', 'CITATION.cff'])
-  assert(read(path).replace(/\s+/g, ' ').includes(checks + ' assertions and detect all ' + mutations + ' mutations'),
+assert.equal(summary.match(/^\w+: \d+ assertions$/gm)?.length, 10);
+assert.equal(checks, '14964');
+assert.equal(mutations, '28');
+for (const path of [...bases.map(b => b + '.tex'), 'README.md'])
+  assert(/\bten suites pass 14964 assertions and detect all 28 mutations\b/i.test(read(path).replace(/\s+/g, ' ')),
     'Stale software verification counts in ' + path);
+// Release metadata records the verification run for v2.0.0.
+for (const path of ['.zenodo.json', 'CITATION.cff', 'README.md'])
+  assert(read(path).replace(/\s+/g, ' ').includes('Nine suites pass 14826 assertions and detect all 22 mutations'),
+    'Missing v2.0.0 verification record in ' + path);
 
 const version = run('tectonic', ['--version']).trim();
 console.log(version);
